@@ -16,10 +16,15 @@ typedef enum
 {
     UART_DRIVER_OK = 0,
     UART_DRIVER_ERROR,
-    UART_DRIVER_TIMEOUT
+    UART_DRIVER_TIMEOUT,
+    UART_DRIVER_BUSY
 } UART_DriverStatus_t;
 
 /* Function declarations */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 UART_DriverStatus_t UART_Driver_Transmit(UART_HandleTypeDef *huart,
                                          uint8_t *data,
                                          uint16_t size,
@@ -31,6 +36,9 @@ UART_DriverStatus_t UART_Driver_Receive(UART_HandleTypeDef *huart,
                                         uint32_t timeout);
 
 UART_DriverStatus_t UART_Driver_Print(UART_HandleTypeDef *huart,
-                                      char *message);
+                                      const char *message);
 
+#ifdef __cplusplus
+}
+#endif
 #endif

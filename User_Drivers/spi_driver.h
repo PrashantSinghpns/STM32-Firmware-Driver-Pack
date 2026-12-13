@@ -1,4 +1,3 @@
-```c
 #ifndef SPI_DRIVER_H
 #define SPI_DRIVER_H
 
@@ -17,10 +16,15 @@ typedef enum
 {
     SPI_DRIVER_OK = 0,
     SPI_DRIVER_ERROR,
-    SPI_DRIVER_TIMEOUT
+    SPI_DRIVER_TIMEOUT,
+    SPI_DRIVER_BUSY
 } SPI_DriverStatus_t;
 
 /* Function declarations */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 SPI_DriverStatus_t SPI_Driver_Transmit(SPI_HandleTypeDef *hspi,
                                        uint8_t *data,
                                        uint16_t size,
@@ -41,7 +45,7 @@ void SPI_Driver_CS_Low(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin);
 
 void SPI_Driver_CS_High(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin);
 
+#ifdef __cplusplus
+}
 #endif
-```
-
----
+#endif

@@ -16,10 +16,15 @@ typedef enum
 {
     ADC_DRIVER_OK = 0,
     ADC_DRIVER_ERROR,
-    ADC_DRIVER_TIMEOUT
+    ADC_DRIVER_TIMEOUT,
+    ADC_DRIVER_BUSY
 } ADC_DriverStatus_t;
 
 /* Function declarations */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 ADC_DriverStatus_t ADC_Driver_Start(ADC_HandleTypeDef *hadc);
 
 ADC_DriverStatus_t ADC_Driver_Stop(ADC_HandleTypeDef *hadc);
@@ -32,4 +37,7 @@ float ADC_Driver_ConvertToVoltage(uint32_t adc_value,
                                   float reference_voltage,
                                   uint32_t adc_resolution);
 
+#ifdef __cplusplus
+}
+#endif
 #endif

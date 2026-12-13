@@ -16,10 +16,15 @@ typedef enum
 {
     I2C_DRIVER_OK = 0,
     I2C_DRIVER_ERROR,
-    I2C_DRIVER_TIMEOUT
+    I2C_DRIVER_TIMEOUT,
+    I2C_DRIVER_BUSY
 } I2C_DriverStatus_t;
 
 /* Function declarations */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 I2C_DriverStatus_t I2C_Driver_MasterTransmit(I2C_HandleTypeDef *hi2c,
                                              uint16_t device_address,
                                              uint8_t *data,
@@ -46,4 +51,7 @@ I2C_DriverStatus_t I2C_Driver_ReadRegister(I2C_HandleTypeDef *hi2c,
                                            uint16_t size,
                                            uint32_t timeout);
 
+#ifdef __cplusplus
+}
+#endif
 #endif

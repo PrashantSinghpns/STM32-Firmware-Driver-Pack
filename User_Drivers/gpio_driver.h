@@ -1,4 +1,3 @@
-```c
 #ifndef GPIO_DRIVER_H
 #define GPIO_DRIVER_H
 
@@ -40,6 +39,10 @@ typedef enum
 } GPIO_DriverSpeed_t;
 
 /* Function declarations */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void GPIO_Driver_Init(GPIO_TypeDef *GPIOx,
                       uint16_t GPIO_Pin,
                       GPIO_DriverMode_t mode,
@@ -56,7 +59,7 @@ GPIO_PinState GPIO_Driver_ReadPin(GPIO_TypeDef *GPIOx,
 void GPIO_Driver_TogglePin(GPIO_TypeDef *GPIOx,
                            uint16_t GPIO_Pin);
 
+#ifdef __cplusplus
+}
 #endif
-```
-
---
+#endif

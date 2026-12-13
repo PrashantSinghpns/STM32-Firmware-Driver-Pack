@@ -1,77 +1,40 @@
-File: User_Drivers/uart_driver.c
 #include "uart_driver.h"
 #include <string.h>
 
-/*
- * Function: UART_Driver_Transmit
- * ------------------------------
- * Transmits data using UART in blocking mode.
- *
- * Parameters:
- * huart   : UART handle, example &huart2
- * data    : pointer to data buffer
- * size    : number of bytes to transmit
- * timeout : timeout duration in milliseconds
- */
+static UART_DriverStatus_t result(HAL_StatusTypeDef status)
+{
+    switch (status) {
+        case HAL_OK:      return UART_DRIVER_OK;
+        case HAL_BUSY:    return UART_DRIVER_BUSY;
+        case HAL_TIMEOUT: return UART_DRIVER_TIMEOUT;
+        default:          return UART_DRIVER_ERROR;
+    }
+}
+
 UART_DriverStatus_t UART_Driver_Transmit(UART_HandleTypeDef *huart,
                                          uint8_t *data,
                                          uint16_t size,
                                          uint32_t timeout)
 {
-    if (HAL_UART_Transmit(huart, data, size, timeout) == HAL_OK)
-    {
-        return UART_DRIVER_OK;
-    }
-
-    return UART_DRIVER_ERROR;
+    if (!huart || !data || !size) return UART_DRIVER_ERROR;
+    return result(HAL_UART_Transmit(huart, data, size, timeout));
 }
 
-/*
- * Function: UART_Driver_Receive
- * -----------------------------
- * Receives data using UART in blocking mode.
- *
- * Parameters:
- * huart   : UART handle, example &huart2
- * data    : pointer to receive buffer
- * size    : number of bytes to receive
- * timeout : timeout duration in milliseconds
- */
 UART_DriverStatus_t UART_Driver_Receive(UART_HandleTypeDef *huart,
                                         uint8_t *data,
                                         uint16_t size,
                                         uint32_t timeout)
 {
-    HAL_StatusTypeDef status;
-
-    status = HAL_UART_Receive(huart, data, size, timeout);
-
-    if (status == HAL_OK)
-    {
-        return UART_DRIVER_OK;
-    }
-    else if (status == HAL_TIMEOUT)
-    {
-        return UART_DRIVER_TIMEOUT;
-    }
-
-    return UART_DRIVER_ERROR;
+    if (!huart || !data || !size) return UART_DRIVER_ERROR;
+    return result(HAL_UART_Receive(huart, data, size, timeout));
 }
 
-/*
- * Function: UART_Driver_Print
- * ---------------------------
- * Sends a null-terminated string using UART.
- *
- * Parameters:
- * huart   : UART handle, example &huart2
- * message : string to transmit
- */
 UART_DriverStatus_t UART_Driver_Print(UART_HandleTypeDef *huart,
-                                      char *message)
+                                      const char *message)
 {
-    return UART_Driver_Transmit(huart,
-                                (uint8_t *)message,
-                                strlen(message),
-                                HAL_MAX_DELAY);
+    if (!huart || !message) return UART_DRIVER_ERROR;
+    size_t length = strlen(message);
+    if (length > UINT16_MAX) return UART_DRIVER_ERROR;
+    if (!length) return UART_DRIVER_OK;
+    return UART_Driver_Transmit(huart, (uint8_t *)message, (uint16_t)length, 1000U);
 }

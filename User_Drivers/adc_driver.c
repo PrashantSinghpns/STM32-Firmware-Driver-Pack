@@ -1,93 +1,53 @@
-
 #include "adc_driver.h"
-/*
- * Function: ADC_Driver_Start
- * --------------------------
- * Starts ADC conversion.
- */
+#include <math.h>
+
+static ADC_DriverStatus_t result(HAL_StatusTypeDef status)
+{
+    switch (status) {
+        case HAL_OK:      return ADC_DRIVER_OK;
+        case HAL_BUSY:    return ADC_DRIVER_BUSY;
+        case HAL_TIMEOUT: return ADC_DRIVER_TIMEOUT;
+        default:          return ADC_DRIVER_ERROR;
+    }
+}
+
 ADC_DriverStatus_t ADC_Driver_Start(ADC_HandleTypeDef *hadc)
 {
-    if (HAL_ADC_Start(hadc) == HAL_OK)
-    {
-        return ADC_DRIVER_OK;
-    }
-
-    return ADC_DRIVER_ERROR;
+    if (!hadc) return ADC_DRIVER_ERROR;
+    return result(HAL_ADC_Start(hadc));
 }
 
-/*
- * Function: ADC_Driver_Stop
- * -------------------------
- * Stops ADC conversion.
- */
 ADC_DriverStatus_t ADC_Driver_Stop(ADC_HandleTypeDef *hadc)
 {
-    if (HAL_ADC_Stop(hadc) == HAL_OK)
-    {
-        return ADC_DRIVER_OK;
-    }
-
-    return ADC_DRIVER_ERROR;
+    if (!hadc) return ADC_DRIVER_ERROR;
+    return result(HAL_ADC_Stop(hadc));
 }
 
-/*
- * Function: ADC_Driver_ReadPolling
- * --------------------------------
- * Starts ADC, waits for conversion, reads ADC value, and stops ADC.
- *
- * Parameters:
- * hadc      : ADC handle, example &hadc1
- * adc_value : pointer to store ADC result
- * timeout   : timeout duration in milliseconds
- */
 ADC_DriverStatus_t ADC_Driver_ReadPolling(ADC_HandleTypeDef *hadc,
                                           uint32_t *adc_value,
                                           uint32_t timeout)
 {
-    HAL_StatusTypeDef status;
-
-    if (HAL_ADC_Start(hadc) != HAL_OK)
-    {
-        return ADC_DRIVER_ERROR;
-    }
+    if (!hadc || !adc_value) return ADC_DRIVER_ERROR;
+    HAL_StatusTypeDef status = HAL_ADC_Start(hadc);
+    if (status != HAL_OK) return result(status);
 
     status = HAL_ADC_PollForConversion(hadc, timeout);
-
-    if (status == HAL_OK)
-    {
-        *adc_value = HAL_ADC_GetValue(hadc);
-        HAL_ADC_Stop(hadc);
-        return ADC_DRIVER_OK;
-    }
-    else if (status == HAL_TIMEOUT)
-    {
-        HAL_ADC_Stop(hadc);
-        return ADC_DRIVER_TIMEOUT;
-    }
-
-    HAL_ADC_Stop(hadc);
-    return ADC_DRIVER_ERROR;
+    uint32_t sample = 0;
+    if (status == HAL_OK) sample = HAL_ADC_GetValue(hadc);
+    HAL_StatusTypeDef stopped = HAL_ADC_Stop(hadc);
+    if (status != HAL_OK) return result(status);
+    if (stopped != HAL_OK) return result(stopped);
+    *adc_value = sample;
+    return ADC_DRIVER_OK;
 }
 
-/*
- * Function: ADC_Driver_ConvertToVoltage
- * -------------------------------------
- * Converts raw ADC value into voltage.
- *
- * Formula:
- * voltage = (adc_value / adc_max_value) * reference_voltage
- *
- * Example:
- * 12-bit ADC max value = 4095
- * reference voltage = 3.3V
- */
 float ADC_Driver_ConvertToVoltage(uint32_t adc_value,
                                   float reference_voltage,
                                   uint32_t adc_resolution)
 {
-    uint32_t adc_max_value;
-
-    adc_max_value = (1U << adc_resolution) - 1U;
-
-    return ((float)adc_value / (float)adc_max_value) * reference_voltage;
+    if (!isfinite(reference_voltage) || reference_voltage <= 0.0f ||
+        adc_resolution == 0 || adc_resolution > 32) return NAN;
+    uint32_t full_scale = UINT32_MAX >> (32U - adc_resolution);
+    if (adc_value > full_scale) return NAN;
+    return ((float)adc_value / (float)full_scale) * reference_voltage;
 }

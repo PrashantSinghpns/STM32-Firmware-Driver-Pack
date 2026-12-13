@@ -1,157 +1,38 @@
-# STM32-Firmware-Driver-Pack
+# STM32F4 peripheral drivers
 
-A modular STM32 firmware driver pack built in Embedded C for learning, experimentation, and reusable firmware development.
+Small Embedded C wrappers around STM32CubeF4 HAL for GPIO, UART, I²C, SPI and ADC. The examples cover a complete SPI chip-select transaction, polling cleanup and a separate ADC circular DMA setup.
 
-This project contains clean driver modules, example applications, documentation, and testing notes for commonly used STM32 peripherals such as GPIO, UART, I2C, SPI, ADC, and DMA.
+## Build and integrate
 
----
+1. Run `pio run` with PlatformIO Core to compile the drivers and six examples against STM32Cube for NUCLEO-F401RE. [The link harness](Tests/link.c) deliberately idles. It does not configure a board demo.
+2. In STM32CubeIDE, generate a project for your STM32F4 board. Enable the relevant peripherals and clocks in CubeMX.
+3. Add the required [driver source and header pairs](User_Drivers/) to the build and add their directory to the include path. Keep [the fake HAL](Tests/fake/) out of the target build.
+4. Copy the desired example function into application code and call it after peripheral initialization. Check the returned status before using received data.
 
-## Project Overview
+## Example sources
 
-The goal of this project is to build a reusable firmware driver pack for STM32 microcontrollers using a clean and organized project structure.
+| Example | Setup or behaviour |
+|---|---|
+| [GPIO blink](Examples/01_gpio_led_blink/example.c) | Enable the port clock and configure a push-pull LED output in CubeMX. |
+| [UART logging](Examples/02_uart_logging/example.c) | Configure UART TX for 115200 baud, 8N1. |
+| [I²C register read](Examples/03_i2c_sensor_read/example.c) | This example targets an MPU-6050 at 7-bit address 0x68. |
+| [SPI device ID](Examples/04_spi_device_read/example.c) | Use a flash chip supporting the 0x9F JEDEC ID command. |
+| [ADC polling](Examples/05_adc_polling_read/example.c) | Configure one right-aligned 12-bit channel, software trigger and single conversion. |
+| [ADC circular DMA](Examples/06_adc_dma_read/example.c) | Use ADC1 with continuous conversions and continuous DMA requests. |
 
-The project focuses on:
+## Design and verification
 
-* Modular firmware design
-* Peripheral driver development
-* Clean Embedded C APIs
-* Hardware abstraction
-* Example-based learning
-* Debugging and testing documentation
-* STM32 HAL-based firmware development
+The wrappers preserve HAL busy and timeout outcomes. UART, SPI and I²C transfers are blocking. Callers own handles, buffers and bus locking. See [error contracts](docs/architecture.md), [debugging notes](docs/debugging_notes.md) and the [hardware test plan](Tests/test_plan.md).
 
----
+Host tests inject HAL responses and check register addressing, GPIO configuration, transfer lengths, ADC cleanup and conversion limits. Electrical behaviour, DMA timing and board pin assignments still require bench validation.
 
-## Features
+[MIT license](LICENSE)
 
-* GPIO driver for digital input/output control
-* UART driver for serial communication and logging
-* I2C driver for sensor communication
-* SPI driver for external device communication
-* ADC driver for analog signal reading
-* ADC + DMA example for efficient data transfer
-* Example applications for each module
-* Testing and debugging documentation
+## Run the host tests
 
----
+From the repository root with GCC installed
 
-## Repository Structure
-
-```text
-STM32-Firmware-Driver-Pack/
-├── README.md
-├── docs/
-│   ├── architecture.md
-│   ├── gpio_driver.md
-│   ├── uart_driver.md
-│   ├── i2c_driver.md
-│   ├── spi_driver.md
-│   ├── adc_driver.md
-│   └── debugging_notes.md
-├── User_Drivers/
-│   ├── gpio_driver.c
-│   ├── gpio_driver.h
-│   ├── uart_driver.c
-│   ├── uart_driver.h
-│   ├── i2c_driver.c
-│   ├── i2c_driver.h
-│   ├── spi_driver.c
-│   ├── spi_driver.h
-│   ├── adc_driver.c
-│   └── adc_driver.h
-├── Examples/
-│   ├── 01_gpio_led_blink/
-│   ├── 02_uart_logging/
-│   ├── 03_i2c_sensor_read/
-│   ├── 04_spi_device_read/
-│   ├── 05_adc_polling_read/
-│   └── 06_adc_dma_read/
-└── Tests/
-    └── test_plan.md
+```sh
+gcc -std=c11 -Wall -Wextra -Werror -ITests/fake -IUser_Drivers User_Drivers/*.c Tests/test.c -o check.out
+./check.out
 ```
-
----
-
-## Driver Modules
-
-| Module    | Description                                                      |
-| --------- | ---------------------------------------------------------------- |
-| GPIO      | Digital input, output, pin read, pin write, and toggle           |
-| UART      | Serial transmit, receive, and debug logging                      |
-| I2C       | Sensor/device register read and write                            |
-| SPI       | SPI transmit, receive, transmit/receive, and chip select control |
-| ADC       | Analog input reading and voltage conversion                      |
-| ADC + DMA | Continuous ADC buffer reading using DMA                          |
-
----
-
-## Example Applications
-
-| Example             | Description                            |
-| ------------------- | -------------------------------------- |
-| 01_gpio_led_blink   | Blink LED using GPIO driver            |
-| 02_uart_logging     | Print debug logs using UART            |
-| 03_i2c_sensor_read  | Read sensor register using I2C         |
-| 04_spi_device_read  | Communicate with SPI device            |
-| 05_adc_polling_read | Read analog input using ADC polling    |
-| 06_adc_dma_read     | Read ADC values continuously using DMA |
-
----
-
-## Tools Used
-
-* STM32CubeIDE
-* STM32 HAL
-* CMSIS
-* Embedded C
-* GCC ARM Toolchain
-* Git and GitHub
-* Serial terminal for UART debugging
-
----
-
-## Documentation
-
-| Document           | Purpose                         |
-| ------------------ | ------------------------------- |
-| architecture.md    | Explains firmware architecture  |
-| gpio_driver.md     | Explains GPIO driver            |
-| uart_driver.md     | Explains UART driver            |
-| i2c_driver.md      | Explains I2C driver             |
-| spi_driver.md      | Explains SPI driver             |
-| adc_driver.md      | Explains ADC driver             |
-| debugging_notes.md | Contains common debugging steps |
-| test_plan.md       | Contains driver test checklist  |
-
----
-
-## Development Status
-
-| Module    | Driver        | Docs | Example |
-| --------- | ------------- | ---- | ------- |
-| GPIO      | Done          | Done | Done    |
-| UART      | Done          | Done | Done    |
-| I2C       | Done          | Done | Done    |
-| SPI       | Done          | Done | Done    |
-| ADC       | Done          | Done | Done    |
-| ADC + DMA | Example-based | Done | Done    |
-
----
-
-## Notes
-
-This project uses STM32 HAL as the lower-level hardware abstraction layer. The custom user drivers are written as reusable wrapper modules to simplify application-level firmware development.
-
-The project structure is inspired by STM32Cube firmware organization, where drivers, examples, and documentation are separated into clear folders. STM32CubeF4 includes reusable software components for STM32F4 development, and STM32Cube examples commonly separate shared libraries and example projects.
-
----
-
-## License
-
-This project is released under the MIT License.
-
----
-
-## Disclaimer
-
-This is an educational and portfolio firmware project. It is not an official STMicroelectronics project.

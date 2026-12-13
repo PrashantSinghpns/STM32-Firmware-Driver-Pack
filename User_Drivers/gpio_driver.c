@@ -18,6 +18,7 @@ void GPIO_Driver_Init(GPIO_TypeDef *GPIOx,
                       GPIO_DriverPull_t pull,
                       GPIO_DriverSpeed_t speed)
 {
+    if (!GPIOx || !GPIO_Pin) return;
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
     GPIO_InitStruct.Pin = GPIO_Pin;
@@ -110,6 +111,7 @@ void GPIO_Driver_WritePin(GPIO_TypeDef *GPIOx,
                           uint16_t GPIO_Pin,
                           GPIO_PinState state)
 {
+    if (!GPIOx || !GPIO_Pin) return;
     HAL_GPIO_WritePin(GPIOx, GPIO_Pin, state);
 }
 
@@ -121,6 +123,7 @@ void GPIO_Driver_WritePin(GPIO_TypeDef *GPIOx,
 GPIO_PinState GPIO_Driver_ReadPin(GPIO_TypeDef *GPIOx,
                                   uint16_t GPIO_Pin)
 {
+    if (!GPIOx || !GPIO_Pin) return GPIO_PIN_RESET;
     return HAL_GPIO_ReadPin(GPIOx, GPIO_Pin);
 }
 
@@ -132,5 +135,6 @@ GPIO_PinState GPIO_Driver_ReadPin(GPIO_TypeDef *GPIOx,
 void GPIO_Driver_TogglePin(GPIO_TypeDef *GPIOx,
                            uint16_t GPIO_Pin)
 {
+    if (!GPIOx || !GPIO_Pin) return;
     HAL_GPIO_TogglePin(GPIOx, GPIO_Pin);
 }
