@@ -1,5 +1,11 @@
 # STM32F4 peripheral drivers
 
+[![Firmware checks](https://github.com/PrashantSinghpns/STM32-Firmware-Driver-Pack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PrashantSinghpns/STM32-Firmware-Driver-Pack/actions/workflows/ci.yml)
+
+![STM32F4 HAL and drivers connecting GPIO, UART, I²C, SPI and ADC devices](docs/system.png)
+
+*AI-generated concept illustration. The build target is NUCLEO-F401RE. Board markings and peripherals are illustrative.*
+
 Small Embedded C wrappers around STM32CubeF4 HAL for GPIO, UART, I²C, SPI and ADC. The examples cover a complete SPI chip-select transaction, polling cleanup and a separate ADC circular DMA setup.
 
 ## Build and integrate
